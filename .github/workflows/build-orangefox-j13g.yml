@@ -45,9 +45,19 @@ jobs:
           GH_USER="NotNoelChannel"
           GH_REPO="twrp_device_samsung_j13g.git"
           git clone "https://${GH_HOST}/${GH_USER}/${GH_REPO}" device/samsung/j13g
-          ls -la device/samsung/j13g
-          cat device/samsung/j13g/AndroidProducts.mk || true
           
+          # 1. Ubah referensi vendor/omni menjadi vendor/twrp (sesuai struktur 12.1)
+          sed -i 's|vendor/omni|vendor/twrp|g' device/samsung/j13g/*.mk
+          
+          # 2. Tambahkan resolusi layar & tema TWRP/OrangeFox ke BoardConfig.mk
+          cat << 'EOF' >> device/samsung/j13g/BoardConfig.mk
+
+          TW_THEME := portrait_mdpi
+          TARGET_SCREEN_WIDTH := 480
+          TARGET_SCREEN_HEIGHT := 800
+          EOF
+          
+          # 3. Konfigurasi variabel wajib OrangeFox
           cat << 'EOF' > device/samsung/j13g/vendorsetup.sh
           export ALLOW_MISSING_DEPENDENCIES=true
           export FOX_BUILD_DEVICE="j13g"
