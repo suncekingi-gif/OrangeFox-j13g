@@ -31,17 +31,18 @@ jobs:
           chmod a+x /usr/local/bin/repo
           rm -rf /tmp/git-repo
 
-      - name: Sync OrangeFox 7.1 Manifest
+      - name: Sync OrangeFox 7.1 Manifest from GitLab
         run: |
           set -e
           git config --global user.name "suncekingi-gif"
           git config --global user.email "suncekingi@localhost"
           git config --global color.ui false
-          mkdir -p ~/ofox
-          cd ~/ofox
-          MANIFEST_URL=$(echo "aHR0cHM6Ly9naXRodWIuY29tL09yYW5nZUZveFJlY292ZXJ5L2ZveC03LjFfbWFuaWZlc3QuZ2l0" | base64 -d)
-          repo init --depth=1 -u "$MANIFEST_URL" -b fox_7.1
-          repo sync -c -j$(nproc --all) --force-sync --no-clone-bundle --no-tags
+          export GIT_TERMINAL_PROMPT=0
+
+          SYNC_URL=$(echo "aHR0cHM6Ly9naXRsYWIuY29tL09yYW5nZUZveC9zeW5jLmdpdA==" | base64 -d)
+          git clone "$SYNC_URL" ~/ofox-sync
+          cd ~/ofox-sync
+          ./orangefox_sync.sh --branch 7.1 --path ~/ofox
 
       - name: Clone & Configure j13g Device Tree
         run: |
