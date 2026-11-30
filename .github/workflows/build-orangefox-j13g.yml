@@ -17,16 +17,15 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y git-core gnupg flex bison build-essential zip curl zlib1g-dev libc6-dev-i386 libncurses5 x11proto-core-dev libx11-dev lib32z1-dev libgl1-mesa-dev libxml2-utils xsltproc unzip fontconfig python3 python-is-python3 cpio lzma repo
 
-      - name: Sync OrangeFox Active Manifest (fox_12.1)
+      - name: Sync OrangeFox Active Manifest (12.1)
         run: |
-          mkdir -p ~/ofox
-          cd ~/ofox
           git config --global user.name "suncekingi-gif"
           git config --global user.email "suncekingi@localhost"
           git config --global color.ui false
-          M_URL=$(echo "aHR0cHM6Ly9naXRsYWIuY29tL09yYW5nZUZveC9NYW5pZmVzdC5naXQ=" | base64 -d)
-          repo init --depth=1 -u "$M_URL" -b fox_12.1
-          repo sync -j$(nproc) --force-sync --no-clone-bundle --no-tags
+          SYNC_URL=$(echo "aHR0cHM6Ly9naXRsYWIuY29tL09yYW5nZUZveC9zeW5jLmdpdA==" | base64 -d)
+          git clone "$SYNC_URL" ~/ofox-sync
+          cd ~/ofox-sync
+          ./orangefox_sync.sh --branch 12.1 --path ~/ofox
 
       - name: Clone & Configure j13g Device Tree for OrangeFox
         env:
