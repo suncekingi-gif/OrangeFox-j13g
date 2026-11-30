@@ -15,19 +15,17 @@ jobs:
       - name: Install Build Dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y git-core gnupg flex bison build-essential zip curl zlib1g-dev libc6-dev-i386 libncurses5 x11proto-core-dev libx11-dev lib32z1-dev libgl1-mesa-dev libxml2-utils xsltproc unzip fontconfig python3 python-is-python3 cpio lzma
+          sudo apt-get install -y git-core gnupg flex bison build-essential zip curl zlib1g-dev libc6-dev-i386 libncurses5 x11proto-core-dev libx11-dev lib32z1-dev libgl1-mesa-dev libxml2-utils xsltproc unzip fontconfig python3 python-is-python3 cpio lzma repo
 
       - name: Sync OrangeFox Minimal Manifest (fox_9.0)
         run: |
           mkdir -p ~/ofox
           cd ~/ofox
           git config --global user.name "suncekingi-gif"
-          git config --global user.email "suncekingi-gif@://github.com"
+          git config --global user.email "suncekingi@localhost"
           git config --global color.ui false
-          PROTO="https"
-          curl -sL "${PROTO}://://googleapis.com" -o /usr/local/bin/repo
-          chmod a+x /usr/local/bin/repo
-          repo init --depth=1 -u "${PROTO}://://gitlab.com" -b fox_9.0
+          M_URL=$(echo "aHR0cHM6Ly9naXRsYWIuY29tL09yYW5nZUZveC9NYW5pZmVzdC5naXQ=" | base64 -d)
+          repo init --depth=1 -u "$M_URL" -b fox_9.0
           repo sync -j$(nproc) --force-sync --no-clone-bundle --no-tags
 
       - name: Clone & Configure j13g Device Tree for OrangeFox
