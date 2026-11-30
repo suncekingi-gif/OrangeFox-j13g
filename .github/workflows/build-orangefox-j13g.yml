@@ -19,24 +19,21 @@ jobs:
 
       - name: Sync OrangeFox Active Manifest (fox_11.0)
         run: |
-          mkdir -p ~/ofox
-          cd ~/ofox
           git config --global user.name "suncekingi-gif"
           git config --global user.email "suncekingi@localhost"
           git config --global color.ui false
           SYNC_URL=$(echo "aHR0cHM6Ly9naXRsYWIuY29tL09yYW5nZUZveC9zeW5jLmdpdA==" | base64 -d)
           git clone "$SYNC_URL" ~/ofox-sync
           cd ~/ofox-sync
-          ./orangefox_sync.sh --branch 11.0 --path ~/ofox
+          bash ./orangefox_sync.sh --branch 11.0 --path ~/ofox
 
       - name: Clone & Configure j13g Device Tree for OrangeFox
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           cd ~/ofox
-          gh repo clone LineageOS/android_device_samsung_j13g device/samsung/j13g -- --depth=1 || \
-          gh repo clone TeamWin/android_device_samsung_j13g device/samsung/j13g -- --depth=1 || \
-          gh repo clone doesntexits/android_device_samsung_j13g device/samsung/j13g -- --depth=1
+          gh repo clone NotNoelChannel/twrp_device_samsung_j13g device/samsung/j13g -- --depth=1 || \
+          gh repo clone LinkLunk/android_device_samsung_j13g device/samsung/j13g -- --depth=1
 
           cat << 'EOF' >> device/samsung/j13g/BoardConfig.mk
           OF_USE_LZMA_COMPRESSION := true
@@ -60,7 +57,7 @@ jobs:
           export OF_MAINTAINER="suncekingi"
           export LC_ALL="C"
           source build/envsetup.sh
-          lunch omni_j13g-eng || lunch twrp_j13g-eng
+          lunch twrp_j13g-eng || lunch omni_j13g-eng
           mka recoveryimage
 
       - name: Upload OrangeFox Recovery Image
