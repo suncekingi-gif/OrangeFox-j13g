@@ -35,12 +35,17 @@ jobs:
           gh repo clone NotNoelChannel/twrp_device_samsung_j13g device/samsung/j13g -- --depth=1 || \
           gh repo clone LinkLunk/android_device_samsung_j13g device/samsung/j13g -- --depth=1
 
-          ORIG_MK=$(find device/samsung/j13g -maxdepth 1 -name "*j13g*.mk" | head -n1)
-          if [ -n "$ORIG_MK" ] && [ "$ORIG_MK" != "device/samsung/j13g/twrp_j13g.mk" ]; then
-            cp "$ORIG_MK" device/samsung/j13g/twrp_j13g.mk
-          fi
-          find device/samsung/j13g -type f -name "*.mk" -exec sed -i 's/omni_j13g/twrp_j13g/g' {} +
-          find device/samsung/j13g -type f -name "*.mk" -exec sed -i 's|vendor/omni/|vendor/twrp/|g' {} +
+          cat << 'EOF' > device/samsung/j13g/twrp_j13g.mk
+          $(call inherit-product, $(SRC_TARGET_DIR)/product/core_minimal.mk)
+          $(call inherit-product, vendor/twrp/config/common.mk)
+          $(call inherit-product-if-exists, device/samsung/j13g/device.mk)
+
+          PRODUCT_DEVICE := j13g
+          PRODUCT_NAME := twrp_j13g
+          PRODUCT_BRAND := samsung
+          PRODUCT_MODEL := SM-J100H
+          PRODUCT_MANUFACTURER := samsung
+          EOF
 
           cat << 'EOF' > device/samsung/j13g/AndroidProducts.mk
           PRODUCT_MAKEFILES := \
@@ -71,7 +76,7 @@ jobs:
           export OF_MAINTAINER="suncekingi"
           export LC_ALL="C"
           source build/envsetup.sh
-          lunch twrp_j13g-eng
+          lunch twrp_j13g-eng || lunch twrp_j13g-ap2a-eng || lunch twrp_j13g-userdebug
           mka recoveryimage
 
       - name: Upload OrangeFox Recovery Image
