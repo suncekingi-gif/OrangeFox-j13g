@@ -40,14 +40,14 @@ jobs:
           export GIT_TERMINAL_PROMPT=0
 
           SYNC_URL=$(echo "aHR0cHM6Ly9naXRsYWIuY29tL09yYW5nZUZveC9zeW5jLmdpdA==" | base64 -d)
-          git clone "$SYNC_URL" ~/ofox-sync
-          cd ~/ofox-sync
-          ./orangefox_sync.sh --branch 7.1 --path ~/ofox
+          git clone "$SYNC_URL" /ofox-sync
+          cd /ofox-sync
+          ./orangefox_sync.sh --branch 7.1 --path /ofox
 
       - name: Clone & Configure j13g Device Tree
         run: |
           set -e
-          cd ~/ofox
+          cd /ofox
           DT_URL=$(echo "aHR0cHM6Ly9naXRodWIuY29tL0xpbmtMdW5rL2FuZHJvaWRfZGV2aWNlX3NhbXN1bmdfajEzZy5naXQ=" | base64 -d)
           git clone --depth=1 "$DT_URL" device/samsung/j13g
 
@@ -73,7 +73,7 @@ jobs:
       - name: Compile OrangeFox Recovery Image
         run: |
           set -e
-          cd ~/ofox
+          cd /ofox
           export ALLOW_MISSING_DEPENDENCIES=true
           export FOX_BUILD_DEVICE=j13g
           export OF_MAINTAINER="suncekingi"
@@ -86,4 +86,4 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: OrangeFox-Unofficial-j13g
-          path: ~/ofox/out/target/product/j13g/recovery.img
+          path: /ofox/out/target/product/j13g/recovery.img
