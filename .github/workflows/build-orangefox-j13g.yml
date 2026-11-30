@@ -45,6 +45,8 @@ jobs:
           GH_USER="NotNoelChannel"
           GH_REPO="twrp_device_samsung_j13g.git"
           git clone "https://${GH_HOST}/${GH_USER}/${GH_REPO}" device/samsung/j13g
+          ls -la device/samsung/j13g
+          cat device/samsung/j13g/AndroidProducts.mk || true
           
           cat << 'EOF' > device/samsung/j13g/vendorsetup.sh
           export ALLOW_MISSING_DEPENDENCIES=true
@@ -60,6 +62,7 @@ jobs:
 
       - name: Compile OrangeFox Recovery Image
         run: |
+          set +e
           cd "$HOME/OrangeFox_12.1"
           source build/envsetup.sh
           export ALLOW_MISSING_DEPENDENCIES=true
@@ -71,7 +74,14 @@ jobs:
           export FOX_DISABLE_APP_MANAGER=1
           export OF_NO_TREBLE_COMPATIBILITY_CHECK=1
           export OF_SCREEN_H=800
-          lunch twrp_j13g-eng || lunch omni_j13g-eng
+          
+          TARGET=$(grep -oE '(twrp|omni|lineage|cm|aosp)_j13g' device/samsung/j13g/AndroidProducts.mk | head -n 1)
+          if [ -z "$TARGET" ]; then
+            TARGET="omni_j13g"
+          fi
+          echo "Menggunakan target lunch: ${TARGET}-eng"
+          lunch "${TARGET}-eng"
+          set -e
           mka recoveryimage
 
       - name: Upload OrangeFox Recovery Image
