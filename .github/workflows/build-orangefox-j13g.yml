@@ -27,20 +27,20 @@ jobs:
           git config --global user.email "builder@example.com"
           git config --global color.ui false
 
-      - name: Sync OrangeFox Manifest (fox_11.0)
+      - name: Sync OrangeFox Manifest (12.1)
         run: |
-          mkdir -p ~/OrangeFox_sync
-          cd ~/OrangeFox_sync
+          mkdir -p "$HOME/OrangeFox_sync"
+          cd "$HOME/OrangeFox_sync"
           HOST="gitlab.com"
           ORG="OrangeFox"
           REPO="sync.git"
           git clone "https://${HOST}/${ORG}/${REPO}"
           cd sync
-          ./orangefox_sync.sh --branch 11.0 --path ~/fox_11.0
+          ./orangefox_sync.sh --branch 12.1 --path "$HOME/OrangeFox_12.1"
 
       - name: Clone & Configure j13g Device Tree
         run: |
-          cd ~/fox_11.0
+          cd "$HOME/OrangeFox_12.1"
           GH_HOST="github.com"
           GH_USER="NotNoelChannel"
           GH_REPO="twrp_device_samsung_j13g.git"
@@ -60,7 +60,7 @@ jobs:
 
       - name: Compile OrangeFox Recovery Image
         run: |
-          cd ~/fox_11.0
+          cd "$HOME/OrangeFox_12.1"
           source build/envsetup.sh
           export ALLOW_MISSING_DEPENDENCIES=true
           export FOX_BUILD_DEVICE="j13g"
@@ -71,7 +71,7 @@ jobs:
           export FOX_DISABLE_APP_MANAGER=1
           export OF_NO_TREBLE_COMPATIBILITY_CHECK=1
           export OF_SCREEN_H=800
-          lunch omni_j13g-eng
+          lunch twrp_j13g-eng || lunch omni_j13g-eng
           mka recoveryimage
 
       - name: Upload OrangeFox Recovery Image
@@ -79,5 +79,5 @@ jobs:
         with:
           name: OrangeFox-j13g-recovery
           path: |
-            ~/fox_11.0/out/target/product/j13g/recovery.img
-            ~/fox_11.0/out/target/product/j13g/OrangeFox*.zip
+            /home/runner/OrangeFox_12.1/out/target/product/j13g/recovery.img
+            /home/runner/OrangeFox_12.1/out/target/product/j13g/OrangeFox*.zip
