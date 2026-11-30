@@ -19,13 +19,14 @@ jobs:
 
       - name: Sync OrangeFox Active Manifest (fox_11.0)
         run: |
+          mkdir -p ~/ofox
+          cd ~/ofox
           git config --global user.name "suncekingi-gif"
           git config --global user.email "suncekingi@localhost"
           git config --global color.ui false
-          SYNC_URL=$(echo "aHR0cHM6Ly9naXRsYWIuY29tL09yYW5nZUZveC9zeW5jLmdpdA==" | base64 -d)
-          git clone "$SYNC_URL" ~/ofox-sync
-          cd ~/ofox-sync
-          bash ./orangefox_sync.sh --branch 11.0 --path ~/ofox
+          M_URL=$(echo "aHR0cHM6Ly9naXRsYWIuY29tL09yYW5nZUZveC9NYW5pZmVzdC5naXQ=" | base64 -d)
+          repo init --depth=1 -u "$M_URL" -b fox_11.0
+          repo sync -j$(nproc) --force-sync --no-clone-bundle --no-tags
 
       - name: Clone & Configure j13g Device Tree for OrangeFox
         env:
