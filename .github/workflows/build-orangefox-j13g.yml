@@ -49,14 +49,25 @@ jobs:
           # 1. Ubah referensi vendor/omni menjadi vendor/twrp
           sed -i 's|vendor/omni|vendor/twrp|g' device/samsung/j13g/*.mk
           
-          # 2. Sisipkan konfigurasi tema & kecerahan wajib OrangeFox 12.1 di baris atas BoardConfig.mk
-          sed -i '/TW_THEME/d' device/samsung/j13g/BoardConfig.mk
-          sed -i '/TARGET_SCREEN_/d' device/samsung/j13g/BoardConfig.mk
-          sed -i '/TW_MAX_BRIGHTNESS/d' device/samsung/j13g/BoardConfig.mk
-          sed -i '/TW_DEFAULT_BRIGHTNESS/d' device/samsung/j13g/BoardConfig.mk
-          sed -i '1i TW_THEME := portrait_hdpi\nTARGET_SCREEN_WIDTH := 720\nTARGET_SCREEN_HEIGHT := 1280\nTW_MAX_BRIGHTNESS := 255\nTW_DEFAULT_BRIGHTNESS := 128\n' device/samsung/j13g/BoardConfig.mk
+          # 2. Bersihkan semua file .mk di device tree dari variabel tema/brightness lama
+          sed -i '/TW_THEME/d' device/samsung/j13g/*.mk
+          sed -i '/TARGET_SCREEN_/d' device/samsung/j13g/*.mk
+          sed -i '/TW_MAX_BRIGHTNESS/d' device/samsung/j13g/*.mk
+          sed -i '/TW_DEFAULT_BRIGHTNESS/d' device/samsung/j13g/*.mk
           
-          # 3. Konfigurasi variabel wajib OrangeFox
+          cat << 'EOF' >> device/samsung/j13g/BoardConfig.mk
+
+          TW_THEME := portrait_hdpi
+          TARGET_SCREEN_WIDTH := 720
+          TARGET_SCREEN_HEIGHT := 1280
+          TW_MAX_BRIGHTNESS := 255
+          TW_DEFAULT_BRIGHTNESS := 128
+          EOF
+          
+          # 3. Suntikkan nilai pasti tepat sebelum validasi di orangefox.mk agar tidak pernah ditolak
+          sed -i 's|ifeq ($(TW_MAX_BRIGHTNESS),)|TW_MAX_BRIGHTNESS := 255\nTW_DEFAULT_BRIGHTNESS := 128\nifeq ($(TW_MAX_BRIGHTNESS),)|g' bootable/recovery/orangefox.mk
+          
+          # 4. Konfigurasi variabel wajib OrangeFox
           cat << 'EOF' > device/samsung/j13g/vendorsetup.sh
           export ALLOW_MISSING_DEPENDENCIES=true
           export FOX_BUILD_DEVICE="j13g"
