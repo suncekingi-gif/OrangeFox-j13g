@@ -17,6 +17,7 @@ jobs:
 
       - name: Install Build Dependencies
         run: |
+          set -e
           export DEBIAN_FRONTEND=noninteractive
           apt-get update
           apt-get install -y sudo git-core gnupg flex bison build-essential zip curl zlib1g-dev \
@@ -24,7 +25,7 @@ jobs:
             lib32z1-dev libgl1-mesa-dev libxml2-utils xsltproc unzip fontconfig \
             python2.7 python-is-python2 cpio lzma openjdk-8-jdk bc wget ca-certificates
 
-          curl -s https://googleapis.com > /usr/local/bin/repo
+          curl -fSL https://githubusercontent.com -o /usr/local/bin/repo
           chmod a+x /usr/local/bin/repo
 
       - name: Sync OrangeFox 7.1 Manifest
