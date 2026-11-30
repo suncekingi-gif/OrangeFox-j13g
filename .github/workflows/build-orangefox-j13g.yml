@@ -26,14 +26,14 @@ jobs:
           git config --global user.name "Builder"
           git config --global user.email "builder@example.com"
           git config --global color.ui false
-          git config --global http.userAgent "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36"
 
       - name: Sync OrangeFox Manifest (fox_11.0)
         run: |
-          mkdir -p ~/fox_11.0
-          cd ~/fox_11.0
-          repo init --depth=1 -u https://gitlab.com -b fox_11.0 || repo init --depth=1 -u https://github.com -b fox_11.0
-          repo sync -j$(nproc --all) --force-sync --no-clone-bundle --no-tags
+          mkdir -p ~/OrangeFox_sync
+          cd ~/OrangeFox_sync
+          git clone https://gitlab.com
+          cd sync
+          ./orangefox_sync.sh --branch 11.0 --path ~/fox_11.0
 
       - name: Clone & Configure j13g Device Tree
         run: |
