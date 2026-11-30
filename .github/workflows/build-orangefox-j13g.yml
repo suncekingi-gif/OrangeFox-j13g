@@ -27,7 +27,7 @@ jobs:
           cd ~/ofox-sync
           ./orangefox_sync.sh --branch 12.1 --path ~/ofox
 
-      - name: Clone & Configure j13g Device Tree for OrangeFox
+      - name: Clone & Configure Clean j13g Device Tree for OrangeFox 12.1
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -35,10 +35,12 @@ jobs:
           gh repo clone NotNoelChannel/twrp_device_samsung_j13g device/samsung/j13g -- --depth=1 || \
           gh repo clone LinkLunk/android_device_samsung_j13g device/samsung/j13g -- --depth=1
 
+          # Hapus makefile lama yang memanggil path AOSP/Omni lawas
+          rm -f device/samsung/j13g/omni_*.mk device/samsung/j13g/full_*.mk device/samsung/j13g/device.mk
+
           cat << 'EOF' > device/samsung/j13g/twrp_j13g.mk
           $(call inherit-product, $(SRC_TARGET_DIR)/product/core_minimal.mk)
           $(call inherit-product, vendor/twrp/config/common.mk)
-          $(call inherit-product-if-exists, device/samsung/j13g/device.mk)
 
           PRODUCT_DEVICE := j13g
           PRODUCT_NAME := twrp_j13g
@@ -54,7 +56,23 @@ jobs:
               twrp_j13g-eng
           EOF
 
+          # Pastikan BoardConfig.mk kompatibel dengan AOSP 12.1 + OrangeFox
+          sed -i '/TARGET_ARCH_VARIANT/d' device/samsung/j13g/BoardConfig.mk
           cat << 'EOF' >> device/samsung/j13g/BoardConfig.mk
+          TARGET_ARCH := arm
+          TARGET_ARCH_VARIANT := armv7-a-neon
+          TARGET_CPU_ABI := armeabi-v7a
+          TARGET_CPU_ABI2 := armeabi
+          TARGET_CPU_VARIANT := generic
+          BOARD_VENDOR := samsung
+          TARGET_BOARD_PLATFORM := sc8830
+          TARGET_BOOTLOADER_BOARD_NAME := sc8830
+          RECOVERY_VARIANT := twrp
+          TW_THEME := portrait_mdpi
+          TW_DEFAULT_BRIGHTNESS := 180
+          TW_BRIGHTNESS_PATH := "/sys/class/backlight/panel/brightness"
+          TW_MAX_BRIGHTNESS := 255
+          TW_NO_SCREEN_BLANK := true
           OF_USE_LZMA_COMPRESSION := true
           OF_SCREEN_H := 800
           OF_STATUS_H := 36
@@ -76,7 +94,7 @@ jobs:
           export OF_MAINTAINER="suncekingi"
           export LC_ALL="C"
           source build/envsetup.sh
-          lunch twrp_j13g-eng || lunch twrp_j13g-ap2a-eng || lunch twrp_j13g-userdebug
+          lunch twrp_j13g-eng
           mka recoveryimage
 
       - name: Upload OrangeFox Recovery Image
