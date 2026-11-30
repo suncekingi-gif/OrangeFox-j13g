@@ -44,7 +44,7 @@ jobs:
           GH_HOST="github.com"
           GH_USER="NotNoelChannel"
           GH_REPO="twrp_device_samsung_j13g.git"
-          git clone "https://${GH_HOST}/${GH_USER}/${GH_REPO}" -b twrp-7.1 device/samsung/j13g
+          git clone "https://${GH_HOST}/${GH_USER}/${GH_REPO}" device/samsung/j13g
           
           cat << 'EOF' > device/samsung/j13g/vendorsetup.sh
           export ALLOW_MISSING_DEPENDENCIES=true
