@@ -46,16 +46,13 @@ jobs:
           GH_REPO="twrp_device_samsung_j13g.git"
           git clone "https://${GH_HOST}/${GH_USER}/${GH_REPO}" device/samsung/j13g
           
-          # 1. Ubah referensi vendor/omni menjadi vendor/twrp (sesuai struktur 12.1)
+          # 1. Ubah referensi vendor/omni menjadi vendor/twrp
           sed -i 's|vendor/omni|vendor/twrp|g' device/samsung/j13g/*.mk
           
-          # 2. Tambahkan resolusi layar & tema TWRP/OrangeFox ke BoardConfig.mk
-          cat << 'EOF' >> device/samsung/j13g/BoardConfig.mk
-
-          TW_THEME := portrait_mdpi
-          TARGET_SCREEN_WIDTH := 480
-          TARGET_SCREEN_HEIGHT := 800
-          EOF
+          # 2. Hapus konfigurasi tema lama lalu sisipkan TW_THEME di baris paling atas BoardConfig.mk
+          sed -i '/TW_THEME/d' device/samsung/j13g/BoardConfig.mk
+          sed -i '/TARGET_SCREEN_/d' device/samsung/j13g/BoardConfig.mk
+          sed -i '1i TW_THEME := portrait_mdpi\nTARGET_SCREEN_WIDTH := 480\nTARGET_SCREEN_HEIGHT := 800\n' device/samsung/j13g/BoardConfig.mk
           
           # 3. Konfigurasi variabel wajib OrangeFox
           cat << 'EOF' > device/samsung/j13g/vendorsetup.sh
@@ -68,6 +65,7 @@ jobs:
           export FOX_DISABLE_APP_MANAGER=1
           export OF_NO_TREBLE_COMPATIBILITY_CHECK=1
           export OF_SCREEN_H=800
+          export TW_THEME=portrait_mdpi
           EOF
 
       - name: Compile OrangeFox Recovery Image
@@ -84,6 +82,7 @@ jobs:
           export FOX_DISABLE_APP_MANAGER=1
           export OF_NO_TREBLE_COMPATIBILITY_CHECK=1
           export OF_SCREEN_H=800
+          export TW_THEME=portrait_mdpi
           
           TARGET=$(grep -oE '(twrp|omni|lineage|cm|aosp)_j13g' device/samsung/j13g/AndroidProducts.mk | head -n 1)
           if [ -z "$TARGET" ]; then
