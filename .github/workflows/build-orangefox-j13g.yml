@@ -5,7 +5,7 @@ on:
 
 jobs:
   build:
-    runs-on: ubuntu-22.04
+    runs-on: ubuntu-20.04
     steps:
       - name: Free Disk Space on Runner
         run: |
@@ -15,53 +15,42 @@ jobs:
       - name: Install Build Dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y git-core gnupg flex bison build-essential zip curl zlib1g-dev libc6-dev-i386 libncurses5 x11proto-core-dev libx11-dev lib32z1-dev libgl1-mesa-dev libxml2-utils xsltproc unzip fontconfig python3 python-is-python3 cpio lzma repo
+          sudo apt-get install -y git-core gnupg flex bison build-essential zip curl zlib1g-dev \
+            libc6-dev-i386 libncurses5 lib32ncurses5-dev x11proto-core-dev libx11-dev \
+            lib32z1-dev libgl1-mesa-dev libxml2-utils xsltproc unzip fontconfig \
+            python2.7 python-is-python2 cpio lzma repo openjdk-8-jdk bc
 
-      - name: Sync OrangeFox 11.0 Manifest (32-bit Compatible)
+      - name: Sync OrangeFox 7.1 Manifest
         run: |
+          set -e
           git config --global user.name "suncekingi-gif"
           git config --global user.email "suncekingi@localhost"
           git config --global color.ui false
-          SYNC_URL=$(echo "aHR0cHM6Ly9naXRsYWIuY29tL09yYW5nZUZveC9zeW5jLmdpdA==" | base64 -d)
-          git clone "$SYNC_URL" ~/ofox-sync
-          cd ~/ofox-sync
-          ./orangefox_sync.sh --branch 11.0 --path ~/ofox
+          mkdir -p ~/ofox
+          cd ~/ofox
+          repo init --depth=1 -u https://github.com -b fox_7.1
+          repo sync -c -j$(nproc --all) --force-sync --no-clone-bundle --no-tags
 
-      - name: Clone & Configure Clean j13g Device Tree
+      - name: Clone & Configure j13g Device Tree
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
+          set -e
           cd ~/ofox
-          gh repo clone NotNoelChannel/twrp_device_samsung_j13g device/samsung/j13g -- --depth=1 || \
           gh repo clone LinkLunk/android_device_samsung_j13g device/samsung/j13g -- --depth=1
 
-          rm -f device/samsung/j13g/omni_*.mk device/samsung/j13g/full_*.mk device/samsung/j13g/device.mk
-
-          cat << 'EOF' > device/samsung/j13g/twrp_j13g.mk
-          $(call inherit-product, $(SRC_TARGET_DIR)/product/core_minimal.mk)
-          $(call inherit-product, vendor/twrp/config/common.mk)
-
-          PRODUCT_DEVICE := j13g
-          PRODUCT_NAME := twrp_j13g
-          PRODUCT_BRAND := samsung
-          PRODUCT_MODEL := SM-J100H
-          PRODUCT_MANUFACTURER := samsung
-          EOF
-
-          cat << 'EOF' > device/samsung/j13g/AndroidProducts.mk
-          PRODUCT_MAKEFILES := \
-              $(LOCAL_DIR)/twrp_j13g.mk
-          COMMON_LUNCH_CHOICES := \
-              twrp_j13g-eng
-          EOF
-
           cat << 'EOF' >> device/samsung/j13g/BoardConfig.mk
-          OF_USE_LZMA_COMPRESSION := true
+          LZMA_RAMDISK_TARGETS := recovery
+          TW_EXCLUDE_TWRPAPP := true
+          TW_EXCLUDE_PYTHON := true
+          TW_EXCLUDE_NANO := true
+          TW_NO_SCREEN_BLANK := true
+          OF_USE_LZMA_COMPRESSION := 1
+          FOX_DRASTIC_SIZE_REDUCTION := 1
           OF_SCREEN_H := 800
           OF_STATUS_H := 36
           OF_STATUS_INDENT_LEFT := 24
           OF_STATUS_INDENT_RIGHT := 24
-          OF_HIDE_NOTCH := 1
           OF_CLOCK_POS := 1
           OF_ALLOW_DISABLE_NAVBAR := 0
           OF_FLASHLIGHT_ENABLE := 0
@@ -71,14 +60,15 @@ jobs:
 
       - name: Compile OrangeFox Recovery Image
         run: |
+          set -e
           cd ~/ofox
           export ALLOW_MISSING_DEPENDENCIES=true
           export FOX_BUILD_DEVICE=j13g
           export OF_MAINTAINER="suncekingi"
           export LC_ALL="C"
           source build/envsetup.sh
-          lunch twrp_j13g-eng
-          mka recoveryimage
+          lunch omni_j13g-eng
+          mka recoveryimage -j$(nproc --all)
 
       - name: Upload OrangeFox Recovery Image
         uses: actions/upload-artifact@v4
