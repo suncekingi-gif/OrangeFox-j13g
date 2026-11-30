@@ -1,90 +1,80 @@
-name: Build OrangeFox Recovery Samsung J1 (j13g)
+name: Build OrangeFox Recovery
 
 on:
   workflow_dispatch:
 
 jobs:
   build:
+    name: Build OrangeFox for j13g
     runs-on: ubuntu-22.04
-    container:
-      image: ubuntu:20.04
-      options: --user root
+    timeout-minutes: 180
+
     steps:
-      - name: Free Disk Space on Host
+      - name: Maximize Build Space
         run: |
-          rm -rf /usr/share/dotnet /opt/ghc /usr/local/share/boost /usr/local/lib/android || true
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc
+          sudo apt-get clean
           df -h
 
-      - name: Install Build Dependencies
+      - name: Install Dependencies
         run: |
-          set -e
-          export DEBIAN_FRONTEND=noninteractive
-          apt-get update
-          apt-get install -y sudo git-core gnupg flex bison build-essential zip curl zlib1g-dev \
-            libc6-dev-i386 libncurses5 lib32ncurses5-dev x11proto-core-dev libx11-dev \
-            lib32z1-dev libgl1-mesa-dev libxml2-utils xsltproc unzip fontconfig \
-            python2.7 python-is-python2 cpio lzma openjdk-8-jdk bc wget ca-certificates
+          sudo apt-get update
+          sudo apt-get install -y bc bison build-essential ccache curl flex g++-multilib gcc-multilib git gnupg gperf imagemagick lib32ncurses5-dev lib32readline-dev lib32z1-dev liblz4-tool libncurses5 libncurses5-dev libsdl1.2-dev libssl-dev libxml2 libxml2-utils lzop pngcrush rsync schedtool squashfs-tools xsltproc zip zlib1g-dev python3 python-is-python3 cpio
+          mkdir -p ~/bin
+          curl https://googleapis.com > ~/bin/repo
+          chmod a+x ~/bin/repo
+          echo "$HOME/bin" >> $GITHUB_PATH
 
-          REPO_GIT=$(echo "aHR0cHM6Ly9naXRodWIuY29tL0dlcnJpdENvZGVSZXZpZXcvZ2l0LXJlcG8uZ2l0" | base64 -d)
-          git clone --depth=1 -b repo-1 "$REPO_GIT" /tmp/git-repo
-          cp /tmp/git-repo/repo /usr/local/bin/repo
-          chmod a+x /usr/local/bin/repo
-          rm -rf /tmp/git-repo
-
-      - name: Sync OrangeFox Manifest from GitLab
+      - name: Configure Git
         run: |
-          set -e
-          git config --global user.name "suncekingi-gif"
-          git config --global user.email "suncekingi@localhost"
+          git config --global user.name "Builder"
+          git config --global user.email "builder@example.com"
           git config --global color.ui false
-          export GIT_TERMINAL_PROMPT=0
 
-          mkdir -p /ofox
-          cd /ofox
-          MANIFEST_URL=$(echo "aHR0cHM6Ly9naXRsYWIuY29tL09yYW5nZUZveC9NYW5pZmVzdC5naXQ=" | base64 -d)
-          repo init --depth=1 -u "$MANIFEST_URL" -b fox_7.1 || repo init --depth=1 -u "$MANIFEST_URL" -b fox_9.0
-          repo sync -c -j$(nproc --all) --force-sync --no-clone-bundle --no-tags
+      - name: Sync OrangeFox Manifest (fox_11.0)
+        run: |
+          mkdir -p ~/fox_11.0
+          cd ~/fox_11.0
+          repo init --depth=1 -u https://gitlab.com -b fox_11.0
+          repo sync -j$(nproc --all) --force-sync --no-clone-bundle --no-tags
 
       - name: Clone & Configure j13g Device Tree
         run: |
-          set -e
-          cd /ofox
-          DT_URL=$(echo "aHR0cHM6Ly9naXRodWIuY29tL0xpbmtMdW5rL2FuZHJvaWRfZGV2aWNlX3NhbXN1bmdfajEzZy5naXQ=" | base64 -d)
-          git clone --depth=1 "$DT_URL" device/samsung/j13g
-
-          cat << 'EOF' >> device/samsung/j13g/BoardConfig.mk
-          LZMA_RAMDISK_TARGETS := recovery
-          TW_EXCLUDE_TWRPAPP := true
-          TW_EXCLUDE_PYTHON := true
-          TW_EXCLUDE_NANO := true
-          TW_NO_SCREEN_BLANK := true
-          OF_USE_LZMA_COMPRESSION := 1
-          FOX_DRASTIC_SIZE_REDUCTION := 1
-          OF_SCREEN_H := 800
-          OF_STATUS_H := 36
-          OF_STATUS_INDENT_LEFT := 24
-          OF_STATUS_INDENT_RIGHT := 24
-          OF_CLOCK_POS := 1
-          OF_ALLOW_DISABLE_NAVBAR := 0
-          OF_FLASHLIGHT_ENABLE := 0
-          OF_NO_TREBLE_COMPATIBILITY_CHECK := 1
-          OF_SKIP_MULTIUSER_FOLDERS_BACKUP := 1
+          cd ~/fox_11.0
+          git clone https://github.com -b twrp-7.1 device/samsung/j13g
+          
+          cat << 'EOF' > device/samsung/j13g/vendorsetup.sh
+          export ALLOW_MISSING_DEPENDENCIES=true
+          export FOX_BUILD_DEVICE="j13g"
+          export LC_ALL="C"
+          export FOX_USE_TWRP_RECOVERY_IMAGE_BUILDER=1
+          export OF_USE_LZMA_COMPRESSION=1
+          export FOX_DRASTIC_SIZE_REDUCTION=1
+          export FOX_DISABLE_APP_MANAGER=1
+          export OF_NO_TREBLE_COMPATIBILITY_CHECK=1
+          export OF_SCREEN_H=800
           EOF
 
       - name: Compile OrangeFox Recovery Image
         run: |
-          set -e
-          cd /ofox
-          export ALLOW_MISSING_DEPENDENCIES=true
-          export FOX_BUILD_DEVICE=j13g
-          export OF_MAINTAINER="suncekingi"
-          export LC_ALL="C"
+          cd ~/fox_11.0
           source build/envsetup.sh
+          export ALLOW_MISSING_DEPENDENCIES=true
+          export FOX_BUILD_DEVICE="j13g"
+          export LC_ALL="C"
+          export FOX_USE_TWRP_RECOVERY_IMAGE_BUILDER=1
+          export OF_USE_LZMA_COMPRESSION=1
+          export FOX_DRASTIC_SIZE_REDUCTION=1
+          export FOX_DISABLE_APP_MANAGER=1
+          export OF_NO_TREBLE_COMPATIBILITY_CHECK=1
+          export OF_SCREEN_H=800
           lunch omni_j13g-eng
-          mka recoveryimage -j$(nproc --all)
+          mka recoveryimage
 
       - name: Upload OrangeFox Recovery Image
         uses: actions/upload-artifact@v4
         with:
-          name: OrangeFox-Unofficial-j13g
-          path: /ofox/out/target/product/j13g/recovery.img
+          name: OrangeFox-j13g-recovery
+          path: |
+            ~/fox_11.0/out/target/product/j13g/recovery.img
+            ~/fox_11.0/out/target/product/j13g/OrangeFox*.zip
