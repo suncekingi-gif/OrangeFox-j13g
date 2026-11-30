@@ -24,13 +24,8 @@ jobs:
             lib32z1-dev libgl1-mesa-dev libxml2-utils xsltproc unzip fontconfig \
             python2.7 python-is-python2 cpio lzma openjdk-8-jdk bc wget ca-certificates
 
-          # Instal tool 'repo' dan GitHub CLI 'gh' secara manual
           curl -s https://googleapis.com > /usr/local/bin/repo
           chmod a+x /usr/local/bin/repo
-
-          curl -fsSL https://github.com | dd of=/usr/share/keyrings/githubcli-archive-keyring.gpg
-          echo "deb [arch=$(dpkg --print-architecture) signed-by=/usr/share/keyrings/githubcli-archive-keyring.gpg] https://github.com stable main" | tee /etc/apt/sources.list.d/github-cli.list > /dev/null
-          apt-get update && apt-get install -y gh
 
       - name: Sync OrangeFox 7.1 Manifest
         run: |
@@ -44,12 +39,10 @@ jobs:
           repo sync -c -j$(nproc --all) --force-sync --no-clone-bundle --no-tags
 
       - name: Clone & Configure j13g Device Tree
-        env:
-          GH_TOKEN: ${{ github.token }}
         run: |
           set -e
           cd ~/ofox
-          gh repo clone LinkLunk/android_device_samsung_j13g device/samsung/j13g -- --depth=1
+          git clone --depth=1 https://github.com device/samsung/j13g
 
           cat << 'EOF' >> device/samsung/j13g/BoardConfig.mk
           LZMA_RAMDISK_TARGETS := recovery
