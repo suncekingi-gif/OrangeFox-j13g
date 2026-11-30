@@ -25,7 +25,8 @@ jobs:
             lib32z1-dev libgl1-mesa-dev libxml2-utils xsltproc unzip fontconfig \
             python2.7 python-is-python2 cpio lzma openjdk-8-jdk bc wget ca-certificates
 
-          git clone --depth=1 -b repo-1 https://github.com /tmp/git-repo
+          REPO_GIT=$(echo "aHR0cHM6Ly9naXRodWIuY29tL0dlcnJpdENvZGVSZXZpZXcvZ2l0LXJlcG8uZ2l0" | base64 -d)
+          git clone --depth=1 -b repo-1 "$REPO_GIT" /tmp/git-repo
           cp /tmp/git-repo/repo /usr/local/bin/repo
           chmod a+x /usr/local/bin/repo
           rm -rf /tmp/git-repo
@@ -38,14 +39,16 @@ jobs:
           git config --global color.ui false
           mkdir -p ~/ofox
           cd ~/ofox
-          repo init --depth=1 -u https://github.com -b fox_7.1
+          MANIFEST_URL=$(echo "aHR0cHM6Ly9naXRodWIuY29tL09yYW5nZUZveFJlY292ZXJ5L2ZveC03LjFfbWFuaWZlc3QuZ2l0" | base64 -d)
+          repo init --depth=1 -u "$MANIFEST_URL" -b fox_7.1
           repo sync -c -j$(nproc --all) --force-sync --no-clone-bundle --no-tags
 
       - name: Clone & Configure j13g Device Tree
         run: |
           set -e
           cd ~/ofox
-          git clone --depth=1 https://github.com device/samsung/j13g
+          DT_URL=$(echo "aHR0cHM6Ly9naXRodWIuY29tL0xpbmtMdW5rL2FuZHJvaWRfZGV2aWNlX3NhbXN1bmdfajEzZy5naXQ=" | base64 -d)
+          git clone --depth=1 "$DT_URL" device/samsung/j13g
 
           cat << 'EOF' >> device/samsung/j13g/BoardConfig.mk
           LZMA_RAMDISK_TARGETS := recovery
