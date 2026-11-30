@@ -49,10 +49,10 @@ jobs:
           # 1. Ubah referensi vendor/omni menjadi vendor/twrp
           sed -i 's|vendor/omni|vendor/twrp|g' device/samsung/j13g/*.mk
           
-          # 2. Hapus konfigurasi tema lama lalu sisipkan TW_THEME di baris paling atas BoardConfig.mk
+          # 2. Gunakan tema portrait_hdpi karena portrait_mdpi sudah dihapus di OrangeFox 12.1
           sed -i '/TW_THEME/d' device/samsung/j13g/BoardConfig.mk
           sed -i '/TARGET_SCREEN_/d' device/samsung/j13g/BoardConfig.mk
-          sed -i '1i TW_THEME := portrait_mdpi\nTARGET_SCREEN_WIDTH := 480\nTARGET_SCREEN_HEIGHT := 800\n' device/samsung/j13g/BoardConfig.mk
+          sed -i '1i TW_THEME := portrait_hdpi\nTARGET_SCREEN_WIDTH := 720\nTARGET_SCREEN_HEIGHT := 1280\n' device/samsung/j13g/BoardConfig.mk
           
           # 3. Konfigurasi variabel wajib OrangeFox
           cat << 'EOF' > device/samsung/j13g/vendorsetup.sh
@@ -64,8 +64,8 @@ jobs:
           export FOX_DRASTIC_SIZE_REDUCTION=1
           export FOX_DISABLE_APP_MANAGER=1
           export OF_NO_TREBLE_COMPATIBILITY_CHECK=1
-          export OF_SCREEN_H=800
-          export TW_THEME=portrait_mdpi
+          export OF_SCREEN_H=1280
+          export TW_THEME=portrait_hdpi
           EOF
 
       - name: Compile OrangeFox Recovery Image
@@ -81,8 +81,8 @@ jobs:
           export FOX_DRASTIC_SIZE_REDUCTION=1
           export FOX_DISABLE_APP_MANAGER=1
           export OF_NO_TREBLE_COMPATIBILITY_CHECK=1
-          export OF_SCREEN_H=800
-          export TW_THEME=portrait_mdpi
+          export OF_SCREEN_H=1280
+          export TW_THEME=portrait_hdpi
           
           TARGET=$(grep -oE '(twrp|omni|lineage|cm|aosp)_j13g' device/samsung/j13g/AndroidProducts.mk | head -n 1)
           if [ -z "$TARGET" ]; then
