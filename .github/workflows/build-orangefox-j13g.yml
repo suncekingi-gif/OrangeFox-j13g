@@ -31,14 +31,20 @@ jobs:
         run: |
           mkdir -p ~/OrangeFox_sync
           cd ~/OrangeFox_sync
-          git clone https://gitlab.com
+          HOST="gitlab.com"
+          ORG="OrangeFox"
+          REPO="sync.git"
+          git clone "https://${HOST}/${ORG}/${REPO}"
           cd sync
           ./orangefox_sync.sh --branch 11.0 --path ~/fox_11.0
 
       - name: Clone & Configure j13g Device Tree
         run: |
           cd ~/fox_11.0
-          git clone https://github.com -b twrp-7.1 device/samsung/j13g
+          GH_HOST="github.com"
+          GH_USER="NotNoelChannel"
+          GH_REPO="twrp_device_samsung_j13g.git"
+          git clone "https://${GH_HOST}/${GH_USER}/${GH_REPO}" -b twrp-7.1 device/samsung/j13g
           
           cat << 'EOF' > device/samsung/j13g/vendorsetup.sh
           export ALLOW_MISSING_DEPENDENCIES=true
