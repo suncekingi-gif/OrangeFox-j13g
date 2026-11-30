@@ -35,6 +35,19 @@ jobs:
           gh repo clone NotNoelChannel/twrp_device_samsung_j13g device/samsung/j13g -- --depth=1 || \
           gh repo clone LinkLunk/android_device_samsung_j13g device/samsung/j13g -- --depth=1
 
+          cat << 'EOF' > device/samsung/j13g/AndroidProducts.mk
+          PRODUCT_MAKEFILES := \
+              $(LOCAL_DIR)/twrp_j13g.mk
+          COMMON_LUNCH_CHOICES := \
+              twrp_j13g-eng
+          EOF
+
+          if [ ! -f device/samsung/j13g/twrp_j13g.mk ]; then
+            ORIG_MK=$(find device/samsung/j13g -maxdepth 1 -name "*j13g*.mk" | head -n1)
+            cp "$ORIG_MK" device/samsung/j13g/twrp_j13g.mk
+            sed -i 's/omni_j13g/twrp_j13g/g' device/samsung/j13g/twrp_j13g.mk
+          fi
+
           cat << 'EOF' >> device/samsung/j13g/BoardConfig.mk
           OF_USE_LZMA_COMPRESSION := true
           OF_SCREEN_H := 800
@@ -57,7 +70,7 @@ jobs:
           export OF_MAINTAINER="suncekingi"
           export LC_ALL="C"
           source build/envsetup.sh
-          lunch twrp_j13g-eng || lunch omni_j13g-eng
+          lunch twrp_j13g-eng
           mka recoveryimage
 
       - name: Upload OrangeFox Recovery Image
